@@ -9,6 +9,7 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
+import android.webkit.CookieManager
 import android.webkit.GeolocationPermissions
 import android.webkit.JavascriptInterface
 import android.webkit.PermissionRequest
@@ -40,6 +41,10 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         webView = WebView(this)
         setContentView(webView)
+
+        val cookieManager = CookieManager.getInstance()
+        cookieManager.setAcceptCookie(true)
+        cookieManager.setAcceptThirdPartyCookies(webView, true)
 
         val settings = webView.settings
         settings.javaScriptEnabled = true
@@ -211,6 +216,7 @@ class MainActivity : AppCompatActivity() {
     override fun onPause() {
         webView.onPause()
         startBackgroundTracking()
+        CookieManager.getInstance().flush()
         super.onPause()
     }
 
@@ -220,6 +226,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onDestroy() {
         stopBackgroundTracking()
+        CookieManager.getInstance().flush()
         webView.destroy()
         super.onDestroy()
     }
